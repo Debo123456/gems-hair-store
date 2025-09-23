@@ -123,7 +123,7 @@ export const HomeFeed = ({ sections = ['bestSellers', 'newArrivals', 'topRated',
     categories: [],
     brands: [],
     concerns: [],
-    priceRange: [0, 10000], // Increased from 200 to 10000 to include expensive products
+    priceRange: [0, 5000], // Set to 0-$5000 range
     minRating: 0,
     inStock: false
   })

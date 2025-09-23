@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -15,6 +15,8 @@ import { Plus, X, Upload, Save, AlertCircle } from "lucide-react"
 import { AdminProductService, CreateProductData } from "@/lib/adminProductService"
 import { useAuth } from "@/hooks/useAuth"
 import { ImageUpload } from "@/components/ui/image-upload"
+import { ProductService } from "@/lib/productService"
+import { ProductCategory } from "@/lib/supabase"
 
 interface ProductFormData {
   name: string
@@ -51,6 +53,8 @@ export function AddProductModal({ open: externalOpen, onOpenChange, onProductAdd
   const [error, setError] = useState<string | null>(null)
   const [newFeature, setNewFeature] = useState("")
   const [newSize, setNewSize] = useState("")
+  const [categories, setCategories] = useState<ProductCategory[]>([])
+  const [categoriesLoading, setCategoriesLoading] = useState(true)
 
   const [formData, setFormData] = useState<ProductFormData>({
     name: "",
@@ -72,13 +76,23 @@ export function AddProductModal({ open: externalOpen, onOpenChange, onProductAdd
     returnPolicy: ""
   })
 
-  const categories = [
-    "Hair Care",
-    "Treatment", 
-    "Styling",
-    "Tools",
-    "Accessories"
-  ]
+  // Load categories from database
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        setCategoriesLoading(true)
+        const dbCategories = await ProductService.getCategories()
+        setCategories(dbCategories)
+      } catch (error) {
+        console.error('Failed to load categories:', error)
+        setCategories([])
+      } finally {
+        setCategoriesLoading(false)
+      }
+    }
+
+    loadCategories()
+  }, [])
 
   const handleInputChange = (field: keyof ProductFormData, value: string | boolean) => {
     setFormData(prev => ({
@@ -259,11 +273,17 @@ export function AddProductModal({ open: externalOpen, onOpenChange, onProductAdd
                       <SelectValue placeholder="Select category" />
                     </SelectTrigger>
                     <SelectContent>
-                      {categories.map(category => (
-                        <SelectItem key={category} value={category}>
-                          {category}
-                        </SelectItem>
-                      ))}
+                      {categoriesLoading ? (
+                        <SelectItem value="loading" disabled>Loading categories...</SelectItem>
+                      ) : categories.length > 0 ? (
+                        categories.map(category => (
+                          <SelectItem key={category.slug} value={category.slug}>
+                            {category.name}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <SelectItem value="no-categories" disabled>No categories available</SelectItem>
+                      )}
                     </SelectContent>
                   </Select>
                 </div>

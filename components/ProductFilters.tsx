@@ -121,9 +121,9 @@ const PriceRangeSlider = ({
       <Slider
         value={value}
         onValueChange={onChange}
-        max={200}
+        max={5000}
         min={0}
-        step={10}
+        step={50}
         className="w-full"
       />
     </div>
@@ -206,7 +206,7 @@ export const ProductFilters = ({ className, onFiltersChange }: ProductFiltersPro
     categories: [],
     brands: [],
     concerns: [],
-    priceRange: [0, 10000], // Increased to include expensive products
+    priceRange: [0, 5000], // Set to 0-$5000 range
     minRating: 0,
     inStock: false
   })
@@ -242,7 +242,7 @@ export const ProductFilters = ({ className, onFiltersChange }: ProductFiltersPro
       concerns: searchParams.get('concerns')?.split(',') || [],
       priceRange: [
         parseInt(searchParams.get('minPrice') || '0'),
-        parseInt(searchParams.get('maxPrice') || '200')
+        parseInt(searchParams.get('maxPrice') || '5000')
       ],
       minRating: parseInt(searchParams.get('minRating') || '0'),
       inStock: searchParams.get('inStock') === 'true'
@@ -266,7 +266,7 @@ export const ProductFilters = ({ className, onFiltersChange }: ProductFiltersPro
     if (newFilters.priceRange[0] > 0) {
       params.set('minPrice', newFilters.priceRange[0].toString())
     }
-    if (newFilters.priceRange[1] < 10000) {
+    if (newFilters.priceRange[1] < 5000) {
       params.set('maxPrice', newFilters.priceRange[1].toString())
     }
     if (newFilters.minRating > 0) {
@@ -324,7 +324,7 @@ export const ProductFilters = ({ className, onFiltersChange }: ProductFiltersPro
       categories: [],
       brands: [],
       concerns: [],
-      priceRange: [0, 10000], // Increased to include expensive products
+      priceRange: [0, 5000], // Set to 0-$5000 range
       minRating: 0,
       inStock: false
     }

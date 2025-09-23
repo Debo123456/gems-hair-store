@@ -13,6 +13,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Plus, X, Save, AlertCircle } from "lucide-react"
 import { AdminProductService, AdminProduct, UpdateProductData } from "@/lib/adminProductService"
 import { ImageUpload } from "@/components/ui/image-upload"
+import { ProductService } from "@/lib/productService"
+import { ProductCategory } from "@/lib/supabase"
 
 interface EditProductModalProps {
   product: AdminProduct
@@ -26,6 +28,8 @@ export function EditProductModal({ product, open, onOpenChange, onProductUpdated
   const [error, setError] = useState<string | null>(null)
   const [newFeature, setNewFeature] = useState("")
   const [newSize, setNewSize] = useState("")
+  const [categories, setCategories] = useState<ProductCategory[]>([])
+  const [categoriesLoading, setCategoriesLoading] = useState(true)
 
   const [formData, setFormData] = useState({
     name: "",
@@ -47,13 +51,23 @@ export function EditProductModal({ product, open, onOpenChange, onProductUpdated
     returnPolicy: ""
   })
 
-  const categories = [
-    "Hair Care",
-    "Treatment", 
-    "Styling",
-    "Tools",
-    "Accessories"
-  ]
+  // Load categories from database
+  useEffect(() => {
+    const loadCategories = async () => {
+      try {
+        setCategoriesLoading(true)
+        const dbCategories = await ProductService.getCategories()
+        setCategories(dbCategories)
+      } catch (error) {
+        console.error('Failed to load categories:', error)
+        setCategories([])
+      } finally {
+        setCategoriesLoading(false)
+      }
+    }
+
+    loadCategories()
+  }, [])
 
   // Initialize form data when product changes
   useEffect(() => {
@@ -227,11 +241,17 @@ export function EditProductModal({ product, open, onOpenChange, onProductUpdated
                       <SelectValue placeholder="Select category" />
                     </SelectTrigger>
                     <SelectContent>
-                      {categories.map(category => (
-                        <SelectItem key={category} value={category}>
-                          {category}
-                        </SelectItem>
-                      ))}
+                      {categoriesLoading ? (
+                        <SelectItem value="loading" disabled>Loading categories...</SelectItem>
+                      ) : categories.length > 0 ? (
+                        categories.map(category => (
+                          <SelectItem key={category.slug} value={category.slug}>
+                            {category.name}
+                          </SelectItem>
+                        ))
+                      ) : (
+                        <SelectItem value="no-categories" disabled>No categories available</SelectItem>
+                      )}
                     </SelectContent>
                   </Select>
                 </div>

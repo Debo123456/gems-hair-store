@@ -61,7 +61,7 @@ export default function ProductsPage() {
     categories: [],
     brands: [],
     concerns: [],
-    priceRange: [0, 10000], // Increased to include expensive products
+    priceRange: [0, 5000], // Set to 0-$5000 range
     minRating: 0,
     inStock: false
   })
@@ -81,7 +81,7 @@ export default function ProductsPage() {
         const productFilters = {
           category: filters.categories.length > 0 ? filters.categories[0] : undefined,
           minPrice: filters.priceRange[0] > 0 ? filters.priceRange[0] : undefined,
-          maxPrice: filters.priceRange[1] < 10000 ? filters.priceRange[1] : undefined,
+          maxPrice: filters.priceRange[1] < 5000 ? filters.priceRange[1] : undefined,
           minRating: filters.minRating > 0 ? filters.minRating : undefined,
           inStock: filters.inStock || undefined
         }
@@ -228,7 +228,7 @@ export default function ProductsPage() {
                         categories: [],
                         brands: [],
                         concerns: [],
-                        priceRange: [0, 10000], // Increased to include expensive products
+                        priceRange: [0, 5000], // Set to 0-$5000 range
                         minRating: 0,
                         inStock: false
                       })
